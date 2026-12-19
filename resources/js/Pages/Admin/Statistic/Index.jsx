@@ -28,22 +28,25 @@ const COLORS = {
 // Custom Tooltip untuk Application
 const ApplicationTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
+        const first = payload[0];
+        const second = payload[1];
         const total =
-            payload[0].payload.total || payload[0].value + payload[1].value;
+            first?.payload?.total ??
+            (first?.value ?? 0) + (second?.value ?? 0);
         return (
             <div className="bg-white p-3 shadow-md rounded-md border border-gray-200">
                 <p className="font-semibold text-gray-800">
-                    Status {payload[0].payload.name}
+                    Status {first?.payload?.name}
                 </p>
                 <p className="text-sm">
-                    <span className="font-medium">{payload[0].value}</span>{" "}
+                    <span className="font-medium">{first?.value ?? 0}</span>{" "}
                     Permohonan Dispensasi
                 </p>
-                {payload[0].payload.name === "Accepted" && (
+                {first?.payload?.name === "Disetujui" && (
                     <p className="text-xs text-gray-500 mt-1">
                         {total > 0
                             ? `${Math.round(
-                                  (payload[0].value / total) * 100
+                                  ((first?.value ?? 0) / total) * 100
                               )}% dari total Permohonan Dispensasi`
                             : "Tidak ada data"}
                     </p>
@@ -57,20 +60,21 @@ const ApplicationTooltip = ({ active, payload }) => {
 // Custom Tooltip untuk Child Bride
 const ChildBrideTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
-        const total = payload[0].payload.total;
+        const first = payload[0];
+        const total = first?.payload?.total ?? 0;
         return (
             <div className="bg-white p-3 shadow-md rounded-md border border-gray-200">
                 <p className="font-semibold text-gray-800">
-                    {payload[0].payload.name}
+                    {first?.payload?.name}
                 </p>
                 <p className="text-sm">
-                    <span className="font-medium">{payload[0].value}</span>{" "}
+                    <span className="font-medium">{first?.value ?? 0}</span>{" "}
                     orang
                 </p>
-                {payload[0].payload.name !== "Total" && total > 0 && (
+                {first?.payload?.name !== "Total" && total > 0 && (
                     <p className="text-xs text-gray-500 mt-1">
                         {`${Math.round(
-                            (payload[0].value / total) * 100
+                            ((first?.value ?? 0) / total) * 100
                         )}% dari total`}
                     </p>
                 )}
@@ -278,57 +282,58 @@ export default function Read() {
                                             </div>
 
                                             <div className="h-60 flex flex-col items-center justify-center">
-                                                <ResponsiveContainer
-                                                    width="100%"
-                                                    height="100%"
-                                                >
-                                                    <RadialBarChart
-                                                        cx="50%"
-                                                        cy="50%"
-                                                        innerRadius="30%"
-                                                        outerRadius="90%"
-                                                        barSize={16}
-                                                        data={applicationData}
-                                                        startAngle={90}
-                                                        endAngle={-270}
+                                                <div className="w-full flex-1 min-h-0">
+                                                    <ResponsiveContainer
+                                                        width="100%"
+                                                        height="100%"
                                                     >
-                                                        <RadialBar
-                                                            minAngle={15}
-                                                            background
-                                                            clockWise
-                                                            dataKey="value"
-                                                            cornerRadius={8}
-                                                        />
-                                                        <text
-                                                            x="50%"
-                                                            y="50%"
-                                                            textAnchor="middle"
-                                                            dominantBaseline="middle"
-                                                            className="text-xl font-bold"
-                                                            fill="#5C3D99"
+                                                        <RadialBarChart
+                                                            cx="50%"
+                                                            cy="50%"
+                                                            innerRadius="30%"
+                                                            outerRadius="90%"
+                                                            barSize={16}
+                                                            data={applicationData}
+                                                            startAngle={90}
+                                                            endAngle={-270}
                                                         >
-                                                            {
-                                                                applicationData[1]
-                                                                    .value
-                                                            }
-                                                        </text>
-                                                        <text
-                                                            x="50%"
-                                                            y="60%"
-                                                            textAnchor="middle"
-                                                            dominantBaseline="middle"
-                                                            className="text-[10px]"
-                                                            fill="#666"
-                                                        >
-                                                            Disetujui
-                                                        </text>
-                                                        <Tooltip
-                                                            content={
-                                                                <ApplicationTooltip />
-                                                            }
-                                                        />
-                                                    </RadialBarChart>
-                                                </ResponsiveContainer>
+                                                            <RadialBar
+                                                                minAngle={15}
+                                                                background
+                                                                dataKey="value"
+                                                                cornerRadius={8}
+                                                            />
+                                                            <text
+                                                                x="50%"
+                                                                y="50%"
+                                                                textAnchor="middle"
+                                                                dominantBaseline="middle"
+                                                                className="text-xl font-bold"
+                                                                fill="#5C3D99"
+                                                            >
+                                                                {
+                                                                    applicationData[1]
+                                                                        .value
+                                                                }
+                                                            </text>
+                                                            <text
+                                                                x="50%"
+                                                                y="60%"
+                                                                textAnchor="middle"
+                                                                dominantBaseline="middle"
+                                                                className="text-[10px]"
+                                                                fill="#666"
+                                                            >
+                                                                Disetujui
+                                                            </text>
+                                                            <Tooltip
+                                                                content={
+                                                                    <ApplicationTooltip />
+                                                                }
+                                                            />
+                                                        </RadialBarChart>
+                                                    </ResponsiveContainer>
+                                                </div>
                                                 <CustomLegend
                                                     payload={applicationData.map(
                                                         (item) => ({
@@ -367,74 +372,76 @@ export default function Read() {
                                             </div>
 
                                             <div className="h-48 flex flex-col items-center justify-center">
-                                                <ResponsiveContainer
-                                                    width="100%"
-                                                    height="100%"
-                                                >
-                                                    <PieChart>
-                                                        <Pie
-                                                            data={childBrideData.filter(
-                                                                (item) =>
-                                                                    item.name !==
-                                                                    "Total"
-                                                            )}
-                                                            cx="50%"
-                                                            cy="50%"
-                                                            innerRadius={60}
-                                                            outerRadius={80}
-                                                            paddingAngle={2}
-                                                            dataKey="value"
-                                                        >
-                                                            {childBrideData
-                                                                .filter(
+                                                <div className="w-full flex-1 min-h-0">
+                                                    <ResponsiveContainer
+                                                        width="100%"
+                                                        height="100%"
+                                                    >
+                                                        <PieChart>
+                                                            <Pie
+                                                                data={childBrideData.filter(
                                                                     (item) =>
                                                                         item.name !==
                                                                         "Total"
-                                                                )
-                                                                .map(
-                                                                    (
-                                                                        entry,
-                                                                        index
-                                                                    ) => (
-                                                                        <Cell
-                                                                            key={`cell-${index}`}
-                                                                            fill={
-                                                                                entry.fill
-                                                                            }
-                                                                        />
-                                                                    )
                                                                 )}
-                                                        </Pie>
-                                                        <text
-                                                            x="50%"
-                                                            y="45%"
-                                                            textAnchor="middle"
-                                                            dominantBaseline="middle"
-                                                            className="text-lg font-bold"
-                                                            fill="#9FA8DA"
-                                                        >
-                                                            {
-                                                                childBrideData[2]
-                                                                    .value
-                                                            }
-                                                        </text>
-                                                        <text
-                                                            x="50%"
-                                                            y="55%"
-                                                            textAnchor="middle"
-                                                            dominantBaseline="middle"
-                                                            className="text-xs"
-                                                            fill="#666"
-                                                        >
-                                                            Total
-                                                        </text>
-                                                        <Tooltip
-                                                            content={
-                                                                <ChildBrideTooltip />
-                                                            }
-                                                        />
-                                                    </PieChart>
-                                                </ResponsiveContainer>
+                                                                cx="50%"
+                                                                cy="50%"
+                                                                innerRadius={60}
+                                                                outerRadius={80}
+                                                                paddingAngle={2}
+                                                                dataKey="value"
+                                                            >
+                                                                {childBrideData
+                                                                    .filter(
+                                                                        (item) =>
+                                                                            item.name !==
+                                                                            "Total"
+                                                                    )
+                                                                    .map(
+                                                                        (
+                                                                            entry,
+                                                                            index
+                                                                        ) => (
+                                                                            <Cell
+                                                                                key={`cell-${index}`}
+                                                                                fill={
+                                                                                    entry.fill
+                                                                                }
+                                                                            />
+                                                                        )
+                                                                    )}
+                                                            </Pie>
+                                                            <text
+                                                                x="50%"
+                                                                y="45%"
+                                                                textAnchor="middle"
+                                                                dominantBaseline="middle"
+                                                                className="text-lg font-bold"
+                                                                fill="#9FA8DA"
+                                                            >
+                                                                {
+                                                                    childBrideData[2]
+                                                                        .value
+                                                                }
+                                                            </text>
+                                                            <text
+                                                                x="50%"
+                                                                y="55%"
+                                                                textAnchor="middle"
+                                                                dominantBaseline="middle"
+                                                                className="text-xs"
+                                                                fill="#666"
+                                                            >
+                                                                Total
+                                                            </text>
+                                                            <Tooltip
+                                                                content={
+                                                                    <ChildBrideTooltip />
+                                                                }
+                                                            />
+                                                        </PieChart>
+                                                    </ResponsiveContainer>
+                                                </div>
                                                 <CustomLegend
                                                     payload={childBrideData
                                                         .filter(

@@ -20,7 +20,9 @@ class StatisticController extends Controller
 {
     public function index(Request $request)
     {
-        $cityFeatures = CityFeature::where('province', 'like', '%Jawa Timur%')->get();
+        $cityFeatures = CityFeature::where('province', 'like', '%Jawa Timur%')
+            ->select('id', 'code', 'kind', 'name', 'slug', 'province', 'country')
+            ->get();
         $year = $request->input('year', date('Y'));
         $availableYears = Period::distinct()->pluck('year')->sortDesc()->values();
         $applicationsData = [];
@@ -39,11 +41,11 @@ class StatisticController extends Controller
             foreach ($applications as $app) {
                 $applicationsData[$app->city_feature_id] = $app->total_accepted;
             }
-            $applicationsChildBrideData = Application::whereIn('period_id', $periodsForYear->pluck('id'))
+            $applicationsChildBrideRows = Application::whereIn('period_id', $periodsForYear->pluck('id'))
                 ->select('city_feature_id', DB::raw('SUM(accepted) as accepted'), DB::raw('SUM(submitted) as submitted'))
                 ->groupBy('city_feature_id')
                 ->get();
-            foreach ($applicationsChildBrideData as $app) {
+            foreach ($applicationsChildBrideRows as $app) {
                 $applicationsChildBrideData[$app->city_feature_id] = [
                     'accepted' => (int) $app->accepted,
                     'submitted' => (int) $app->submitted,

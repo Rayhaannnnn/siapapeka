@@ -25,10 +25,27 @@ class AppServiceProvider extends ServiceProvider
 
         // Tambahkan fungsi SQLite agar tidak error di unit test
         if (DB::getDriverName() === 'sqlite') {
-            DB::getPdo()->sqliteCreateFunction('jsonb_array_length', function ($json) {
+            $pdo = DB::getPdo();
+
+            $pdo->sqliteCreateFunction('jsonb_array_length', function ($json) {
                 $arr = json_decode($json, true);
                 return is_array($arr) ? count($arr) : 0;
             });
+
+            $pdo->sqliteCreateAggregate(
+                'json_agg',
+                function (&$context, $rownum, $value) {
+                    if ($value !== null) {
+                        $decoded = json_decode($value, true);
+                        $context[] = json_last_error() === JSON_ERROR_NONE ? $decoded : $value;
+                    }
+                    return $context;
+                },
+                function (&$context, $rownum) {
+                    return $context ? json_encode(array_values($context)) : null;
+                },
+                1
+            );
         }
     }
 }
